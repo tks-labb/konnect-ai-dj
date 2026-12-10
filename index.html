@@ -7,14 +7,14 @@
 <meta name="claude:search" content="A sleek wall-screen music display for an office: the current song title in giant type beside a realistic turntable with a spinning record, plus a big clock, the date and local weather. It plays a Spotify playlist in an order that follows the time of day, with a logo animation between songs. Like a premium now-playing screen or a DJ booth display.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;700;800&family=Doto:wght@700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: premium and calm, like a high-end hi-fi showroom; readable from across the office.
    IDEA: a now-playing poster beside a real turntable: the song name is the headline, the deck is the object.
    PICTURE: a brushed-metal turntable with a spinning record whose label is the album art.
    COLOUR and TYPE: near-black, Konnect red #d30101 and blue #007afd as light; Outfit from thin 200 clock to heavy 800 titles.
    LAYOUT: brand + clock/weather on top; giant title left, turntable right; up next and the day along the bottom. */
-:root{color-scheme:dark;--bg:#05070b;--ink:#f5f7fb;--soft:#c7cedb;--mute:#7f899c;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--red:#d30101;--red2:#ff2a1f;--blue:#007afd;--blue2:#3b9bff}
+:root{--beat:0;--bl:0;--br:0;color-scheme:dark;--bg:#05070b;--ink:#f5f7fb;--soft:#c7cedb;--mute:#7f899c;--glass:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--red:#d30101;--red2:#ff2a1f;--blue:#007afd;--blue2:#3b9bff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -32,12 +32,15 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .b1{width:62vw;height:62vw;left:-18vw;top:-30vw;background:radial-gradient(circle,#0a5fd6,transparent 65%);animation:drift1 28s ease-in-out infinite alternate}
 .b2{width:56vw;height:56vw;right:-20vw;bottom:-32vw;background:radial-gradient(circle,#b30a06,transparent 65%);animation:drift2 34s ease-in-out infinite alternate}
 .b3{width:30vw;height:30vw;left:42vw;top:30vh;background:radial-gradient(circle,#2a1b6e,transparent 70%);opacity:.3}
-.playing .b1,.playing .b2{opacity:.55}
+.playing .b1,.playing .b2{opacity:calc(.4 + var(--beat)*.4)}
+.flash{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 0% 100%,rgba(0,122,253,.55),transparent 70%);opacity:var(--bl)}
+.flash.r{background:radial-gradient(ellipse 60% 70% at 100% 100%,rgba(255,42,31,.5),transparent 70%);opacity:var(--br)}
+.topbeam{position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#3b9bff,#ff2a1f,transparent);opacity:calc(var(--beat)*.9);box-shadow:0 0 30px #3b9bff}
 @keyframes drift1{to{transform:translate(8vw,10vh) scale(1.1)}}
 @keyframes drift2{to{transform:translate(-10vw,-8vh) scale(1.08)}}
 .grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-#viz{position:fixed;left:0;right:0;bottom:0;width:100%;height:26vh;opacity:.2;-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent)}
-.app{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(10px,2vh,28px);padding:clamp(18px,2.6vw,48px) clamp(18px,3.4vw,64px) clamp(16px,2.4vh,32px)}
+#viz{position:fixed;left:0;right:0;bottom:0;width:100%;height:32vh;opacity:calc(.32 + var(--beat)*.25);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent)}
+.app{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto auto;gap:clamp(10px,2vh,28px);padding:clamp(18px,2.6vw,48px) clamp(18px,3.4vw,64px) clamp(16px,2.4vh,32px)}
 .top{display:flex;align-items:flex-start;gap:clamp(16px,2.4vw,40px);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:14px;margin-right:auto}
 .brand img{height:clamp(40px,3.6vw,60px);width:auto;filter:drop-shadow(0 6px 20px #007afd33)}
@@ -58,7 +61,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .gb:hover{background:rgba(255,255,255,.1)}.gb:active{transform:scale(.95)}
 .gb svg{width:20px;height:20px}
 </style>
-<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div></div>
+<div class="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="flash"></div><div class="flash r"></div><div class="topbeam"></div><div class="grain"></div></div>
 <canvas id="viz" aria-hidden="true"></canvas>
 
 <div class="app" id="app">
@@ -84,7 +87,10 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
   background:linear-gradient(180deg,#fff 30%,#c9d3e6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .artist{margin:0;font-weight:300;font-size:clamp(26px,2.6vw,52px);line-height:1.1;color:var(--soft)}
 .swap{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
-.title.swap{animation-delay:1.75s}.artist.swap{animation-delay:1.9s}.meta.swap{animation-delay:2s}
+.title{filter:drop-shadow(0 0 calc(var(--beat)*26px) rgba(59,155,255,.55))}
+.artist.swap{animation-delay:1.2s}.meta.swap{animation-delay:1.35s}
+.typing::after{content:'';display:inline-block;width:.08em;height:.8em;margin-left:.06em;background:#ff2a1f;vertical-align:-.04em;animation:blink .5s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
 .meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:clamp(15px,1vw,18px)}
 .meta b{color:var(--soft);font-weight:500}
@@ -123,6 +129,15 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .arm{transform-box:view-box;transform-origin:500px 92px;transform:rotate(-21deg);transition:transform 1.4s cubic-bezier(.45,0,.2,1)}
 .playing .arm{transform:rotate(0deg)}
 .led{transition:fill .4s}
+.tt{filter:drop-shadow(0 40px 60px #000c) drop-shadow(0 0 calc(20px + var(--beat)*70px) rgba(0,122,253,.35))}
+.strobe{opacity:calc(.35 + var(--beat)*.65)}
+.disc{transform-box:view-box;transform-origin:250px 240px;transition:transform .75s cubic-bezier(.55,0,.25,1),opacity .6s}
+.disc.out{transform:translate(-700px,40px) rotate(-120deg);opacity:0}
+.disc.stage{transition:none;transform:scale(.9)}
+.sleeve{transform-box:view-box;transform:translate(720px,0) rotate(8deg);opacity:0;transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.sleeve.in{transform:none;opacity:1}
+.sleeve.in.away{transform:translate(0,-620px) rotate(-6deg);opacity:0;transition:transform .85s cubic-bezier(.6,0,.35,1),opacity .85s}
+.lift .arm{transform:rotate(-21deg)!important;transition:transform .55s cubic-bezier(.4,0,.2,1)}
 .playing .led{fill:#3b9bff;filter:url(#ledGlow)}
 </style>
   <section class="deck" aria-label="Turntable">
@@ -150,17 +165,26 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
       <circle cx="250" cy="240" r="212" fill="#07080a" filter="url(#soft)"/>
       <g class="spin">
         <circle cx="250" cy="240" r="208" fill="url(#platter)"/>
-        <circle cx="250" cy="240" r="203" fill="none" stroke="#c9ced6" stroke-width="5" stroke-dasharray="1.6 5.2" opacity=".55"/>
-        <circle cx="250" cy="240" r="192" fill="url(#vinyl)"/>
-        <g id="grooves"></g>
-        <circle cx="250" cy="240" r="66" fill="url(#labelBg)"/>
-        <image id="art" x="184" y="174" width="132" height="132" clip-path="url(#lab)" preserveAspectRatio="xMidYMid slice" href=""/>
-        <circle cx="250" cy="240" r="66" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
-        <circle cx="250" cy="240" r="20" fill="#000" fill-opacity=".18"/>
+        <circle class="strobe" cx="250" cy="240" r="203" fill="none" stroke="#dfe4ec" stroke-width="5" stroke-dasharray="1.6 5.2"/>
+        <circle cx="250" cy="240" r="190" fill="#1a1c21"/>
       </g>
-      <!-- static light on the vinyl -->
-      <path d="M250 240 L120 72 A192 192 0 0 1 190 57 Z" fill="url(#sheen)" opacity=".9"/>
-      <path d="M250 240 L380 408 A192 192 0 0 1 310 423 Z" fill="url(#sheen)" opacity=".7"/>
+      <g id="disc" class="disc">
+        <g class="spin">
+          <circle cx="250" cy="240" r="192" fill="url(#vinyl)"/>
+          <g id="grooves"></g>
+          <circle cx="250" cy="240" r="66" fill="url(#labelBg)"/>
+          <image id="art" x="184" y="174" width="132" height="132" clip-path="url(#lab)" preserveAspectRatio="xMidYMid slice" href=""/>
+          <circle cx="250" cy="240" r="66" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+          <circle cx="250" cy="240" r="20" fill="#000" fill-opacity=".18"/>
+        </g>
+        <path d="M250 240 L120 72 A192 192 0 0 1 190 57 Z" fill="url(#sheen)" opacity=".9"/>
+        <path d="M250 240 L380 408 A192 192 0 0 1 310 423 Z" fill="url(#sheen)" opacity=".7"/>
+      </g>
+      <g id="sleeve" class="sleeve">
+        <rect x="88" y="78" width="324" height="324" rx="6" fill="#111" stroke="#ffffff30"/>
+        <image id="sleeveArt" x="90" y="80" width="320" height="320" preserveAspectRatio="xMidYMid slice" href=""/>
+        <rect x="88" y="78" width="324" height="324" rx="6" fill="url(#sheen)" opacity=".5"/>
+      </g>
       <circle cx="250" cy="240" r="5.5" fill="url(#chrome)"/>
       <!-- controls on the plinth -->
       <rect x="34" y="396" width="86" height="40" rx="9" fill="url(#knob)" stroke="#ffffff14"/>
@@ -220,6 +244,15 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
   <div class="nx"><h2>Up next</h2><div class="strip" id="strip"></div></div>
   <div class="day" aria-label="Today's schedule"><div class="track" id="dtrack"></div><div class="dl" id="dlabels"></div></div>
 </footer>
+<style>
+.ticker{position:relative;height:clamp(48px,5.2vh,64px);border-radius:14px;background:#020305;border:1px solid #ffffff14;overflow:hidden;box-shadow:inset 0 0 24px #000,0 0 calc(var(--beat)*30px) rgba(255,42,31,.25)}
+.ticker::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 1.1px,#020305 1.7px);background-size:4px 4px;opacity:.55}
+.ticker::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#020305,transparent 6%,transparent 94%,#020305)}
+.tk{display:inline-flex;align-items:center;height:100%;white-space:nowrap;font:900 clamp(24px,2.3vw,38px)/1 Doto,"Courier New",monospace;letter-spacing:.04em;color:#ff4a3d;text-shadow:0 0 8px #ff2a1f,0 0 22px #ff2a1f88;animation:tick var(--dur,40s) linear infinite;will-change:transform}
+.tk span{padding:0 .6em}.tk i{font-style:normal;color:#4aa3ff;text-shadow:0 0 8px #007afd,0 0 22px #007afd88}.tk b{color:#fff;font-weight:900;text-shadow:0 0 8px #fff8,0 0 18px #3b9bff88}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="ticker" aria-label="News ticker"><div class="tk" id="tk"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -299,6 +332,9 @@ code{background:#05070b;border:1px solid var(--edge);border-radius:8px;padding:6
   <div class="modal">
     <div class="row" style="margin:0;justify-content:space-between"><h2 id="setTitle">Settings</h2><button class="x" id="closeSet" aria-label="Close">×</button></div>
     <p id="setMsg"></p>
+    <h3>Ticker messages</h3>
+    <p>One message per line. They scroll on the TV between the song info and the weather.</p>
+    <textarea id="msgs" rows="3" placeholder="Welcome to Konnect AI" style="width:100%;border-radius:12px;border:1px solid var(--edge);background:#05070b;padding:10px 12px;font-size:16px;resize:vertical"></textarea>
     <h3>Music source</h3>
     <div class="seg2"><button id="mDemo">Demo songs</button><button id="mSpot">Spotify</button></div>
     <div id="spotBox">
@@ -341,7 +377,7 @@ const SCOPES='user-read-playback-state user-modify-playback-state user-read-curr
 const XF=6;
 
 const S={mode:'demo',pool:[],upNext:[],current:null,history:[],played:new Set(),playing:false,pos:0,posAt:0,dur:0,vol:store.get('kdj.vol',70),
-  manual:false,queuedId:null,auto:false,userPaused:false,tags:store.get('kdj.tags',{}),clientId:'',envClient:false,authed:false,
+  manual:false,queuedId:null,auto:false,msgs:store.get('kdj.msgs',['Welcome to Konnect AI']),wx:'',userPaused:false,tags:store.get('kdj.tags',{}),clientId:'',envClient:false,authed:false,
   playlistId:store.get('kdj.playlist',''),deviceId:store.get('kdj.device',''),devName:'',block:null,shownId:null};
 
 const blockNow=(d=new Date())=>{const h=d.getHours()+d.getMinutes()/60;return BLOCKS.find(b=>h>=b.from&&h<b.to)||AFTER};
@@ -617,22 +653,59 @@ function setMode(m){
 }
 
 // ---------- rendering ----------
-function render(){renderNow();renderQueue();renderPlay();renderDay()}
+function render(){renderNow();renderQueue();renderPlay();renderDay();renderTicker()}
 let introT=0;
 function intro(t){
   const o=$('#intro');$('#introNext').textContent=t?`Now playing · ${t.name}`:'Office radio';
   o.classList.remove('run');void o.offsetWidth;o.classList.add('run');
   clearTimeout(introT);introT=setTimeout(()=>o.classList.remove('run'),2800);
 }
+// record swap: arm lifts, old record spins off, new album slides in on its sleeve, record drops on
+let swapTs=[];
+function recordSwap(src){
+  swapTs.forEach(clearTimeout);swapTs=[];
+  const app=$('#app'),disc=$('#disc'),sl=$('#sleeve'),T=(f,ms)=>swapTs.push(setTimeout(f,ms));
+  sl.classList.remove('in','away');disc.classList.remove('out','stage');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('#art').setAttribute('href',src);return}
+  app.classList.add('lift');
+  T(()=>disc.classList.add('out'),380);
+  T(()=>{$('#art').setAttribute('href',src);$('#sleeveArt').setAttribute('href',src);disc.classList.remove('out');disc.classList.add('stage');sl.classList.add('in')},1050);
+  T(()=>{sl.classList.add('away');disc.classList.remove('stage')},1750);
+  T(()=>app.classList.remove('lift'),2250);
+  T(()=>sl.classList.remove('in','away'),2700);
+}
+// scoreboard-style typing: letters flicker through random glyphs, then lock in
+let typeT=0,typeD=0;
+function typeTitle(el,text,delay){
+  clearInterval(typeT);clearTimeout(typeD);const ch=[...text],G='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*@';
+  el.classList.add('typing');el.textContent='';
+  typeD=setTimeout(()=>{let i=0;const step=Math.max(28,Math.min(70,1400/ch.length));
+    typeT=setInterval(()=>{i++;const tail=ch.slice(i,i+3).map(c=>c===' '?' ':G[Math.random()*G.length|0]).join('');
+      el.textContent=ch.slice(0,i).join('')+tail;if(i>=ch.length){clearInterval(typeT);el.textContent=text;setTimeout(()=>el.classList.remove('typing'),900)}},step)},delay||0);
+}
+// LED ticker
+let tkLast='';
+function renderTicker(){
+  const t=S.current,b=blockNow(),parts=[];
+  if(t)parts.push(`<i>NOW PLAYING</i><span><b>${esc(t.name)}</b> · ${esc(t.artist)}</span>`);
+  if(S.upNext.length)parts.push(`<i>UP NEXT</i><span>${S.upNext.slice(0,3).map(x=>esc(x.name)+' · '+esc(x.artist)).join('  ▸  ')}</span>`);
+  if(S.wx)parts.push(`<i>WEATHER</i><span>${esc(S.wx)}</span>`);
+  for(const m of S.msgs)parts.push(`<i>★</i><span>${esc(m)}</span>`);
+  parts.push(`<i>${esc(b.name.toUpperCase())}</i><span>${esc(b.note)}</span>`,`<i>KONNECT AI DJ</i><span>ON AIR</span>`);
+  const html=parts.join('').replace(/<span>(.*?)<\/span>/g,(m,x)=>'<span>'+x.toUpperCase()+'</span>');
+  if(html===tkLast)return;tkLast=html;
+  const tk=$('#tk');tk.innerHTML=html+html;
+  requestAnimationFrame(()=>{const w=tk.scrollWidth/2;tk.style.setProperty('--dur',Math.max(20,w/110)+'s')});
+}
 function swap(el){el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
 function renderNow(){
   const t=S.current,changed=(t?.id||null)!==S.shownId;
   if(changed){
     S.shownId=t?.id||null;
-    $('#title').textContent=t?t.name:'Ready when you are';
     $('#artist').textContent=t?t.artist:(S.mode==='spotify'&&!S.pool.length?'Load a playlist in Settings':'Press play to start the set');
-    const src=art(t)||art(S.upNext[0]);$('#art').setAttribute('href',src||'');
-    if(t){intro(t);['#title','#artist','#meta'].forEach(s=>swap($(s)))}
+    const src=art(t)||art(S.upNext[0])||'';
+    if(t){recordSwap(src);typeTitle($('#title'),t.name,700);['#artist','#meta'].forEach(s=>swap($(s)))}
+    else{clearTimeout(typeD);clearInterval(typeT);$('#title').classList.remove('typing');$('#title').textContent='Ready when you are';$('#art').setAttribute('href',src)}
     document.title=t?`${t.name} · Konnect AI DJ`:'Konnect AI DJ';
   }
   renderMeta();
@@ -664,6 +737,7 @@ function renderQueue(){
   $('#strip').innerHTML=S.upNext.length?S.upNext.slice(0,3).map((t,i)=>`<button class="card" data-open="1">${art(t)?`<img src="${esc(art(t))}" alt="">`:'<span class="ph"></span>'}<span style="min-width:0"><b>${esc(t.name)}</b><small>${i===0&&S.queuedId===t.id?'<span class="q">Queued · </span>':''}${esc(t.artist)}</small></span></button>`).join('')
     :`<button class="card" data-open="1"><span class="ph"></span><span><b>Nothing queued yet</b><small>${S.mode==='spotify'?'Load a playlist in Settings':'Press play'}</small></span></button>`;
   const mc=$('#modeChip');mc.hidden=S.mode!=='demo';
+  renderTicker();
 }
 function hourLbl(h){h=h%24;const ap=h>=12?'pm':'am';return (h%12||12)+ap}
 function renderDay(){
@@ -698,6 +772,7 @@ function wxKind(c,day){if(c===0)return[day?'sun':'moon','Clear'];if(c<=2)return[
 function showWx(temp,code,day,hi,lo,note){
   const [k,txt]=wxKind(code,day);$('#wxIco').innerHTML=WX_ICONS[k];$('#wxT').textContent=Math.round(temp)+'°';
   $('#wxD').textContent=`${txt} · H ${Math.round(hi)}° L ${Math.round(lo)}°`;$('#wxP').textContent=WEATHER.place+(note?' · '+note:'');$('#wx').hidden=false;
+  S.wx=`${Math.round(temp)}° ${txt} in ${WEATHER.place}`;renderTicker();
 }
 async function loadWeather(){
   if(PREVIEW){showWx(34,3,1,38,27,'sample weather');return}
@@ -720,12 +795,20 @@ function drawViz(now){
   for(let i=0;i<n;i++){const h=Math.max(2,bars[i]*VH);const x=i*w+w*.22,bw=w*.56;cx.beginPath();cx.roundRect?cx.roundRect(x,VH-h,bw,h,bw/2):cx.rect(x,VH-h,bw,h);cx.fill()}
 }
 
+// ---------- beat lights (club mode) ----------
+const RS=document.documentElement.style;let lastB=-1;
+function beatFx(pos){
+  let b=0,n=0;const t=S.current;
+  if(S.playing&&t){const ph=pos*bpmOf(t)/60;n=Math.floor(ph);b=Math.exp(-(ph-n)*4.5)*(.55+energy(t)/20)}
+  b=Math.min(1,b);const v=b.toFixed(3);if(v===lastB)return;lastB=v;
+  RS.setProperty('--beat',v);RS.setProperty('--bl',(n%2?b:b*.3).toFixed(3));RS.setProperty('--br',(n%2?b*.3:b).toFixed(3));
+}
 // ---------- loops ----------
 function frame(now){
   let pos=S.pos;if(S.mode==='spotify'&&S.playing)pos=S.pos+(performance.now()-S.posAt)/1000;
   pos=Math.min(pos,S.dur||0);
   $('#tpos').textContent=fmt(pos);$('#tdur').textContent=fmt(S.dur);$('#pbar').style.width=(S.dur?pos/S.dur*100:0)+'%';
-  drawViz(now);requestAnimationFrame(frame);
+  drawViz(now);beatFx(pos);requestAnimationFrame(frame);
 }
 function tick(){
   const d=new Date(),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),m=tm.match(/^(.*?)\s?([AaPp]\.?[Mm]\.?)$/);
@@ -745,6 +828,8 @@ $('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('open')};
 const openQ=()=>$('#drawer').classList.add('open'),closeQ=()=>$('#drawer').classList.remove('open');
 $('#qBtn').onclick=()=>$('#drawer').classList.toggle('open');$('#closeQ').onclick=closeQ;
 $('#strip').addEventListener('click',e=>{if(e.target.closest('[data-open]'))openQ()});
+$('#msgs').value=S.msgs.join('\n');
+$('#msgs').oninput=e=>{S.msgs=e.target.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12);store.set('kdj.msgs',S.msgs);renderTicker()};
 $('#mDemo').onclick=()=>setMode('demo');$('#mSpot').onclick=()=>setMode('spotify');
 $('#loginBtn').onclick=login;$('#logoutBtn').onclick=()=>{logout();setMode('spotify');toast('Disconnected from Spotify')};
 $('#copyUri').onclick=()=>navigator.clipboard.writeText(redirectUri()).then(()=>toast('Redirect URI copied'),()=>toast('Select the address and copy it'));
