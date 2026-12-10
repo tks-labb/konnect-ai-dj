@@ -477,7 +477,7 @@ const SP={
     if(r.status===429){await sleep((+r.headers.get('Retry-After')||2)*1000);return this.api(path,opt,retry)}
     if(r.status===204||r.status===202)return null;
     const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
-    if(!r.ok)throw Object.assign(new Error(j?.error?.message||'Spotify error '+r.status),{status:r.status,reason:j?.error?.reason});
+    if(!r.ok)throw Object.assign(new Error(j?.error?.message||(txt&&txt.length<300?txt:'')||'Spotify error '+r.status),{status:r.status,reason:j?.error?.reason});
     return j;
   },
   dev(){return S.deviceId?'device_id='+encodeURIComponent(S.deviceId):''},
@@ -546,7 +546,7 @@ async function poll(){
   try{
     const p=await SP.api('/me/player');if(!p||!p.item){S.playing=false;renderPlay();return}
     S.playing=p.is_playing;S.pos=p.progress_ms/1000;S.posAt=performance.now();S.dur=p.item.duration_ms/1000;
-    if(p.device){S.devName=p.device.name;if(p.device.id&&p.device.id!==S.deviceId&&S.auto){S.deviceId=p.device.id}
+    if(p.device){S.devName=p.device.name;if(p.device.id&&p.device.id!==S.deviceId){S.deviceId=p.device.id}
       if(p.device.volume_percent!=null&&performance.now()-volAt>3000){S.vol=p.device.volume_percent;$('#vol').value=S.vol}}
     const id=p.item.id;
     if(id!==S.current?.id){const n=S.upNext.find(t=>t.id===id);if(n)advance(n);else{S.current=S.pool.find(t=>t.id===id)||fromItem(p.item);S.queuedId=null;render()}}
@@ -579,12 +579,23 @@ async function togglePlay(){
   renderPlay();setTimeout(poll,700);
 }
 async function next(){
-  if(!S.upNext[0])return;
-  if(S.mode==='demo'){if(!S.current)return togglePlay();advance();Demo.start(S.current,2);Demo.resume();S.playing=true;return render()}
-  try{S.auto=true;S.userPaused=false;if(S.queuedId)await SP.api('/me/player/next?'+SP.dev(),{method:'POST'});else await SP.play(S.upNext[0])}catch(e){spErr(e)}
+  if(S.mode==='demo'){if(!S.upNext[0])return;if(!S.current)return togglePlay();advance();Demo.start(S.current,2);Demo.resume();S.playing=true;return render()}
+  if(!S.authed)return openSettings('Connect Spotify first.');
+  try{S.userPaused=false;
+    if(S.upNext[0]&&!S.queuedId){S.auto=true;await SP.play(S.upNext[0])}
+    else await SP.api('/me/player/next?'+SP.dev(),{method:'POST'});
+  }catch(e){spErr(e)}
   setTimeout(poll,700);
 }
 async function prev(){
+  if(S.mode==='spotify'){
+    if(!S.authed)return openSettings('Connect Spotify first.');
+    const pos=S.playing?S.pos+(performance.now()-S.posAt)/1000:S.pos;
+    if(pos>5||!S.history.length){
+      try{if(pos>5)await SP.api('/me/player/seek?position_ms=0'+(S.deviceId?'&'+SP.dev():''),{method:'PUT'});else await SP.api('/me/player/previous?'+SP.dev(),{method:'POST'})}catch(e){spErr(e)}
+      return setTimeout(poll,700);
+    }
+  }
   const p=S.history.pop();if(!p){S.pos=0;return}
   if(S.current)S.upNext.unshift(S.current);S.current=p;S.queuedId=null;
   if(S.upNext.length>12)S.upNext.length=12;
