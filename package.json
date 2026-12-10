@@ -1,0 +1,7 @@
+{
+  "name": "konnect-ai-dj",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Konnect AI DJ: office music dashboard for Spotify + Sonos, hosted on Vercel"
+}
